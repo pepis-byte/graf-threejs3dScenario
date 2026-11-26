@@ -4,21 +4,21 @@
 		<title>three.js webgl - FBX loader</title>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
-		<link type="text/css" rel="stylesheet" href="main.css">
+		<link type="text/css" rel="stylesheet" href="./examples/main.css">
 	</head>
 
 	<body>
 		<div id="info">
 			<a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> - FBXLoader<br />
-					Personaje hecho con mixamo?
-				<button id="audioButton">Reproducir música</button>	
+			Personaje hecho con mixamo?
+			<button id="audioButton">Reproducir música</button>
 		</div>
 
 		<script type="importmap">
 			{
 				"imports": {
-					"three": "../build/three.module.js",
-					"three/addons/": "./jsm/"
+					"three": "./build/three.module.js",
+					"three/addons/": "./examples/jsm/"
 				}
 			}
 		</script>
@@ -51,9 +51,8 @@
 				'Flair',
 				'morph_test',
 				'Dancing',
-				'TEST_02'
+				'TEST_03'
 			];
-
 
 			init();
 
@@ -73,8 +72,6 @@
 				hemiLight.position.set( 0, 200, 0 );
 				scene.add( hemiLight );
 
-				//const parpadeo1 = new THREE.
-
 				const dirLight = new THREE.DirectionalLight( 0xffffff, 5 );
 				dirLight.position.set( 0, 200, 100 );
 				dirLight.castShadow = true;
@@ -84,28 +81,26 @@
 				dirLight.shadow.camera.right = 120;
 				scene.add( dirLight );
 
-			
-
 				// ground
-				const textureLoader = new THREE.TextureLoader();
-				const floorTexture = textureLoader.load('/examples/models/textures/perlin/negy.jpg');
+				const textureLoader = new THREE.TextureLoader( manager );
+				const floorTexture = textureLoader.load( './examples/models/textures/perlin/negy.jpg' );
 				floorTexture.wrapS = THREE.RepeatWrapping;
 				floorTexture.wrapT = THREE.RepeatWrapping;
-				floorTexture.repeat.set(2, 4);
+				floorTexture.repeat.set( 2, 4 );
 				floorTexture.colorSpace = THREE.SRGBColorSpace;
-				const floorMaterial = new THREE.MeshStandardMaterial({
+				const floorMaterial = new THREE.MeshStandardMaterial( {
 					map: floorTexture,
 					roughness: 1,
 					metalness: 0.0
-				});
+				} );
 				const mesh = new THREE.Mesh(
-					new THREE.PlaneGeometry(600, 600),
+					new THREE.PlaneGeometry( 600, 600 ),
 					floorMaterial
 				);
 				mesh.rotation.x = -Math.PI / 2;
 				mesh.receiveShadow = true;
-				scene.add(mesh);
-			
+				scene.add( mesh );
+
 				loader = new FBXLoader( manager );
 				loadAsset( params.asset );
 
@@ -130,60 +125,64 @@
 				gui.add( params, 'asset', assets ).onChange( function ( value ) {
 
 					loadAsset( value );
+
 				} );
 
-
 				guiMorphsFolder = gui.addFolder( 'Morphs' ).hide();
+
 				// --------------------------------------------------------------
-				const rgbeLoader = new RGBELoader();
-				rgbeLoader.load('models/rgbe/teufelsberg_roof_4k.hdr', function (texture) {
+				const rgbeLoader = new RGBELoader( manager );
+				rgbeLoader.load( './examples/models/rgbe/teufelsberg_roof_4k.hdr', function ( texture ) {
+
 					texture.mapping = THREE.EquirectangularReflectionMapping;
 					scene.background = texture;
 					scene.environment = texture;
-				});
-				
-				const listener = new AudioListener();
-				camera.add(listener);
 
-				const sound = new Audio(listener);
-				const audioLoader = new AudioLoader();
+				} );
+
+				const listener = new AudioListener();
+				camera.add( listener );
+
+				const sound = new Audio( listener );
+				const audioLoader = new AudioLoader( manager );
 
 				audioLoader.load(
-					'models/rgbe/HellSing.mp3',
-					function (buffer) {
+					'./examples/models/rgbe/HellSing.mp3',
+					function ( buffer ) {
 
-						console.log("Audio cargado exitosamente");
+						console.log( 'Audio cargado exitosamente' );
 
-						sound.setBuffer(buffer);
-						sound.setLoop(true);
-						sound.setVolume(0.5);
+						sound.setBuffer( buffer );
+						sound.setLoop( true );
+						sound.setVolume( 0.5 );
+
 					}
 				);
 
-				const audioButton = document.getElementById('audioButton');
+				const audioButton = document.getElementById( 'audioButton' );
 
-				audioButton.addEventListener('click', function () {
+				audioButton.addEventListener( 'click', function () {
 
-					if (sound.isPlaying) {
+					if ( sound.isPlaying ) {
 
 						sound.pause();
 						audioButton.textContent = 'Reproducir música';
 
-					} else if (sound.buffer) {
+					} else if ( sound.buffer ) {
 
 						sound.play();
 						audioButton.textContent = 'Detener música';
 
 					}
 
-				});
-				
+				} );
 				// --------------------------------------------------------------
 
 			}
 
 			function loadAsset( asset ) {
-				loader.load( 'models/fbx/' + asset + '.fbx', function ( group ) {
+
+				loader.load( './examples/models/fbx/' + asset + '.fbx', function ( group ) {
 
 					if ( object ) {
 
@@ -196,11 +195,11 @@
 
 									if ( material.map ) material.map.dispose();
 									material.dispose();
-			
+
 								} );
-			
+
 							}
-			
+
 							if ( child.geometry ) child.geometry.dispose();
 
 						} );
@@ -209,14 +208,13 @@
 
 					}
 
-					//
-
 					object = group;
 
 					if ( object.animations && object.animations.length ) {
+
 						mixer = new THREE.AnimationMixer( object );
 						const action = mixer.clipAction( object.animations[ 0 ] );
-						action.setEffectiveTimeScale(2.5);
+						action.setEffectiveTimeScale( 2.5 );
 						action.play();
 
 					} else {
@@ -231,13 +229,14 @@
 					object.traverse( function ( child ) {
 
 						if ( child.isMesh ) {
-							if(child.material){
-								const materials = Array.isArray(child.material)? child.material : [child.material];
-								materials.forEach(material=>{material.needsUpdate = true;});
 
-							
+							if ( child.material ) {
+
+								const materials = Array.isArray( child.material ) ? child.material : [ child.material ];
+								materials.forEach( material => { material.needsUpdate = true; } );
+
 							}
-							
+
 							child.castShadow = true;
 							child.receiveShadow = true;
 
@@ -246,11 +245,11 @@
 								guiMorphsFolder.show();
 								const meshFolder = guiMorphsFolder.addFolder( child.name || child.uuid );
 								Object.keys( child.morphTargetDictionary ).forEach( ( key ) => {
-			
+
 									meshFolder.add( child.morphTargetInfluences, child.morphTargetDictionary[ key ], 0, 1, 0.01 );
-			
+
 								} );
-			
+
 							}
 
 						}
@@ -272,33 +271,30 @@
 
 			}
 
-			//
-
 			function animate() {
 
 				const delta = clock.getDelta();
 
-				if (mixer) {
-					mixer.update(delta);
+				if ( mixer ) {
+
+					mixer.update( delta );
+
 				}
 
 				// Parpadeo de la luz
-				if (hemiLight) {
+				if ( hemiLight ) {
 
 					const tiempo = performance.now() * 0.001;
-
-					hemiLight.intensity = 5 + Math.sin(tiempo * 49) * 5;
+					hemiLight.intensity = 5 + Math.sin( tiempo * 49 ) * 5;
 
 				}
 
-				renderer.render(scene, camera);
+				renderer.render( scene, camera );
 
 				stats.update();
 
 			}
 
 		</script>
-
-
 	</body>
 </html>
